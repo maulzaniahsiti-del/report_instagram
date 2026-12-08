@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EXO DRINK BALI — Instagram Performance Dashboard</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              deep: '#3B0A45',
+              navy: '#4C1D95',
+              purple: '#6D28D9',
+              violet: '#8B5CF6',
+              vivid: '#9333EA',
+              light: '#F3E8FF',
+              surface: '#FAF7FD',
+            }
+          },
+          boxShadow: {
+            card: '0 2px 12px -2px rgba(59, 10, 69, 0.07), 0 1px 4px -1px rgba(76, 29, 149, 0.05)',
+            'card-hover': '0 10px 25px -5px rgba(109, 40, 217, 0.16), 0 4px 10px -2px rgba(59, 10, 69, 0.08)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF7FD;
+      color: #2E1065;
+      -webkit-font-smoothing: antialiased;
+    }
+    .brand-divider {
+      height: 3.5px;
+      background: linear-gradient(90deg, #3B0A45 0%, #6D28D9 55%, #A855F7 85%, rgba(168, 85, 247, 0.12) 100%);
+    }
+    .card-transition {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .card-transition:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(109, 40, 217, 0.16), 0 4px 10px -2px rgba(59, 10, 69, 0.08);
+      border-color: #C084FC;
+    }
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 8mm;
+      }
+      body {
+        background: #FFFFFF !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print { display: none !important; }
+      .shadow-card { box-shadow: none !important; border: 1px solid #E9D5FF !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-purple-200 selection:text-purple-950">
+
+  <!-- Toast Notification Box (Replaces alert) -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden items-center gap-3 bg-[#3B0A45] text-white text-xs font-medium px-4 py-3 rounded-xl shadow-xl border border-purple-400/40 transition-all duration-300">
+    <span class="w-2 h-2 rounded-full bg-purple-300 animate-pulse"></span>
+    <span id="toastMessage">Aksi berhasil dijalankan</span>
+  </div>
+
+  <!-- Hidden Input untuk Unggah Logo Kustom -->
+  <input type="file" id="customLogoInput" accept="image/*" class="hidden" onchange="handleCustomLogoUpload(event)" />
+
+  <!-- Main Wrapper -->
+  <div class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-8 flex-grow">
+
+    <!-- HEADER SECTION -->
+    <header class="mb-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-3.5">
+        <!-- Left Brand Identity with Official EXO drinks SVG Logo -->
+        <div class="flex items-center gap-4">
+          <!-- Official EXO drinks Logo Container (Click to customize logo if desired) -->
+          <div onclick="document.getElementById('customLogoInput').click()" title="Klik untuk mengganti file gambar logo kustom" class="group relative flex-shrink-0 bg-white px-3.5 py-2 rounded-2xl border border-purple-200/90 shadow-card hover:border-purple-400 transition-all cursor-pointer flex items-center justify-center">
+            <!-- Custom Uploaded Image Fallback -->
+            <img id="headerCustomLogoImg" alt="EXO drinks logo" class="hidden h-12 w-auto object-contain" />
+
+            <!-- Crisp Precision Vector SVG Logo matching image_0e497a.png -->
+            <svg id="headerVectorLogo" class="h-12 sm:h-13 w-auto" viewBox="0 0 265 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="EXO drinks Logo">
+              <!-- 'E' Editorial Serif Style -->
+              <path d="M12 18H60V23H30V41H53V46H30V64H61V69H12V64H17V23H12V18Z" fill="#3B0A45"/>
+              <!-- 'X' High-Contrast Diagonal -->
+              <path d="M68 18H86L98 38L110 18H116L101 42L118 69H100L88 49L75 69H69L85 43L68 18Z" fill="#3B0A45"/>
+              <!-- 'O' Split Half Dark & Half Light -->
+              <path d="M148 17C133.641 17 122 28.6406 122 43C122 57.3594 133.641 69 148 69V17Z" fill="#3B0A45"/>
+              <path d="M148 18.5C161.531 18.5 172.5 29.469 172.5 43C172.5 56.531 161.531 67.5 148 67.5" stroke="#3B0A45" stroke-width="3"/>
+
+              <!-- 'drinks' Lowercase Bold Editorial -->
+              <g fill="#3B0A45">
+                <!-- d -->
+                <path d="M35 72H43V103H35V99.5C32.8 102 29.8 103.5 26.2 103.5C18.8 103.5 13.5 97.6 13.5 89.8C13.5 82 18.8 76.2 26.2 76.2C29.8 76.2 32.8 77.7 35 80.2V72ZM28.2 97.4C32.3 97.4 35.2 94.3 35.2 89.8C35.2 85.4 32.3 82.3 28.2 82.3C24.1 82.3 21.3 85.4 21.3 89.8C21.3 94.3 24.1 97.4 28.2 97.4Z"/>
+                <!-- r -->
+                <path d="M50 77H57.8V81.5C59.5 78.2 62.4 76.4 66.2 76.4C67.4 76.4 68.4 76.6 69.2 76.9V84C68.1 83.6 66.8 83.4 65.3 83.4C60.6 83.4 58 86.2 58 91.5V103H50V77Z"/>
+                <!-- i -->
+                <circle cx="78" cy="70.5" r="4.3"/>
+                <rect x="74" y="77" width="8" height="26" rx="1"/>
+                <!-- n -->
+                <path d="M89 77H96.8V80.8C98.8 78 102 76.3 106.1 76.3C112.8 76.3 117 80.8 117 88V103H109V89.4C109 85.1 106.7 82.7 103.1 82.7C99.4 82.7 97 85.3 97 89.6V103H89V77Z"/>
+                <!-- k -->
+                <path d="M124 71H132V88.2L142.5 77H151.8L140.2 88.8L152.6 103H143.1L134.5 92.8L132 95.3V103H124V71Z"/>
+                <!-- s -->
+                <path d="M155 95.2H162.4C162.8 97.5 164.9 98.8 168.1 98.8C171.1 98.8 173 97.6 173 95.8C173 94.1 171.5 93.2 167.4 92.4C160.2 91 156 88.6 156 83.5C156 78.6 160.6 76.2 167.5 76.2C174.4 76.2 179.1 78.8 179.7 84.1H172.5C172.1 82.1 170.3 81 167.4 81C164.6 81 163 82 163 83.5C163 85.1 164.6 85.9 168.6 86.7C175.9 88.1 180.2 90.4 180.2 95.6C180.2 100.8 175.4 103.6 167.9 103.6C160.2 103.6 155.5 100.7 155 95.2Z"/>
+              </g>
+
+              <!-- Floating Dome Lid & Straw -->
+              <path d="M196 14L212 11L215 26" stroke="#3B0A45" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M193 38C196 25 207 19 220 20C232 21 241 29 242 41L193 38Z" stroke="#3B0A45" stroke-width="3.6" stroke-linejoin="round" fill="#FFFFFF"/>
+
+              <!-- Tilted Cup Body with Splash & Bubbles -->
+              <g transform="rotate(11 218 72)">
+                <!-- Cup Rim -->
+                <rect x="191" y="43" width="54" height="7" rx="3.5" fill="#3B0A45"/>
+                <!-- Cup Outer Wall -->
+                <path d="M195 50H241L235 95C234.3 100.2 229.9 104 224.7 104H211.3C206.1 104 201.7 100.2 201 95L195 50Z" stroke="#3B0A45" stroke-width="4" fill="#FFFFFF"/>
+                <!-- Purple Liquid Wave Inside -->
+                <path d="M199.5 67C206 63 212 72 219 71C226 70 231 62 236.5 65L232.5 93.5C232 97.2 228.8 100 225 100H211C207.2 100 204 97.2 203.5 93.5L199.5 67Z" fill="#3B0A45"/>
+                <!-- Liquid Splash Droplet on Right Rim -->
+                <path d="M242 46C252 46 259 54 257 66C254 57 248 53 240 53L242 46Z" fill="#3B0A45"/>
+                <!-- White Bubbles inside Drink -->
+                <circle cx="211" cy="80" r="3.4" fill="#FFFFFF"/>
+                <circle cx="220" cy="85" r="2.1" fill="#FFFFFF"/>
+                <circle cx="216" cy="73" r="1.6" fill="#FFFFFF"/>
+              </g>
+            </svg>
+
+            <!-- Subtle Hover Edit Badge -->
+            <span class="no-print opacity-0 group-hover:opacity-100 transition-opacity absolute -bottom-2 right-2 bg-[#4C1D95] text-white text-[9px] font-semibold px-1.5 py-0.5 rounded-md shadow-xs">
+              Ganti Logo
+            </span>
+          </div>
+
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#3B0A45]">
+                EXO DRINK BALI
+              </h1>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-100 text-[#4C1D95] border border-purple-200">
+                <svg class="w-3.5 h-3.5 text-[#6D28D9]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                </svg>
+                @exodrinks.id
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm font-bold tracking-wide text-[#4C1D95]/80 uppercase mt-0.5">
+              INSTAGRAM PERFORMANCE — <span class="text-[#7E22CE]">INSIGHT &amp; ANALYTICS (9 SEP – 7 DES)</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Interactive Controls & Period Badge -->
+        <div class="flex flex-wrap items-center gap-2.5 no-print">
+          <!-- Audience Filter Pill -->
+          <div class="inline-flex items-center bg-white border border-purple-200/80 rounded-xl p-1 shadow-xs">
+            <button onclick="setAudienceFilter('all')" id="btn-filter-all" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#3B0A45] text-white transition-all cursor-pointer">
+              Semua Audiens
+            </button>
+            <button onclick="setAudienceFilter('nonfollower')" id="btn-filter-nonfollower" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-purple-900/70 hover:text-[#3B0A45] transition-all cursor-pointer">
+              Non-Pengikut (67%)
+            </button>
+            <button onclick="setAudienceFilter('follower')" id="btn-filter-follower" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-purple-900/70 hover:text-[#3B0A45] transition-all cursor-pointer">
+              Pengikut (33%)
+            </button>
+          </div>
+
+          <!-- Period Badge -->
+          <div class="relative">
+            <button onclick="toggleDatePopover()" id="datePickerTrigger" class="inline-flex items-center gap-2 bg-white hover:bg-purple-50/70 border border-purple-200 px-3.5 py-2 rounded-xl shadow-xs transition-all cursor-pointer">
+              <svg class="w-3.5 h-3.5 text-[#6D28D9]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <span class="text-xs font-bold text-[#3B0A45]" id="activePeriodLabel">9 Sep – 7 Des</span>
+              <span class="text-[11px] font-medium text-purple-500" id="activePeriodTag">• 90 Hari</span>
+              <svg class="w-3.5 h-3.5 text-purple-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </button>
+
+            <!-- Dropdown Custom Date Picker Popover -->
+            <div id="datePickerPopover" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-purple-200 p-4 z-40">
+              <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-purple-100">
+                <span class="font-display text-xs font-extrabold text-[#3B0A45] uppercase tracking-wider">Filter Periode Laporan</span>
+                <button onclick="toggleDatePopover(false)" class="text-purple-400 hover:text-[#3B0A45] text-xs font-bold px-1.5 py-0.5 rounded-md cursor-pointer">✕</button>
+              </div>
+
+              <!-- Quick Presets -->
+              <div class="mb-3.5">
+                <p class="text-[10px] font-bold text-purple-900/60 uppercase mb-1.5">Preset Cepat</p>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                  <button onclick="applyPresetRange('all')" id="preset-all" class="preset-btn px-2 py-1.5 rounded-lg text-[11px] font-bold bg-[#3B0A45] text-white transition-all cursor-pointer">90 Hari (Full)</button>
+                  <button onclick="applyPresetRange('nov')" id="preset-nov" class="preset-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-purple-50 text-[#4C1D95] hover:bg-purple-100 transition-all cursor-pointer">Puncak Nov</button>
+                  <button onclick="applyPresetRange('30d')" id="preset-30d" class="preset-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-purple-50 text-[#4C1D95] hover:bg-purple-100 transition-all cursor-pointer">30 Hari Akhir</button>
+                  <button onclick="applyPresetRange('14d')" id="preset-14d" class="preset-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-purple-50 text-[#4C1D95] hover:bg-purple-100 transition-all cursor-pointer">14 Hari Akhir</button>
+                </div>
+              </div>
+
+              <!-- Custom Date Range Inputs -->
+              <div class="space-y-2.5 bg-purple-50/60 p-3 rounded-xl border border-purple-100">
+                <p class="text-[10px] font-bold text-[#4C1D95] uppercase">Pilih Tanggal Custom (9 Sep – 7 Des)</p>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label for="startDateInput" class="block text-[10px] font-semibold text-purple-900/70 mb-1">Tanggal Mulai</label>
+                    <input type="date" id="startDateInput" value="2026-09-09" min="2026-09-09" max="2026-12-07" class="w-full text-xs font-semibold text-[#3B0A45] bg-white border border-purple-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#6D28D9]" />
+                  </div>
+                  <div>
+                    <label for="endDateInput" class="block text-[10px] font-semibold text-purple-900/70 mb-1">Tanggal Akhir</label>
+                    <input type="date" id="endDateInput" value="2026-12-07" min="2026-09-09" max="2026-12-07" class="w-full text-xs font-semibold text-[#3B0A45] bg-white border border-purple-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-[#6D28D9]" />
+                  </div>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-1.5">
+                  <button onclick="applyPresetRange('all')" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold text-purple-700 hover:bg-purple-100 transition-colors cursor-pointer">Reset</button>
+                  <button onclick="applyCustomDateRange()" class="px-3.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#6D28D9] hover:bg-[#4C1D95] text-white shadow-xs transition-colors cursor-pointer">Terapkan Tanggal</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Print / Export Button -->
+          <button onclick="handleExportReport()" class="inline-flex items-center gap-1.5 bg-[#6D28D9] hover:bg-[#4C1D95] text-white text-xs font-semibold px-3.5 py-2 rounded-xl shadow-xs transition-all cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+            </svg>
+            Cetak / PDF
+          </button>
+        </div>
+      </div>
+      <!-- Executive Purple Accent Line -->
+      <div class="brand-divider rounded-full"></div>
+    </header>
+
+    <!-- MAIN GRID: Left/Center Analytics (9 cols on xl) + Right Strategic Panel (3 cols on xl) -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+
+      <!-- LEFT & CENTER ANALYTICS COLUMN (9 cols) -->
+      <div class="xl:col-span-9 flex flex-col gap-5">
+
+        <!-- TOP KPI CARDS ROW (5 Cards in EXO Purple Theme) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+
+          <!-- CARD 1: TOTAL TAYANGAN -->
+          <div class="bg-white rounded-2xl p-4 border border-purple-100 shadow-card card-transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <div>
+                  <h2 class="text-[11px] font-bold tracking-wider text-purple-900/75 uppercase">TOTAL TAYANGAN</h2>
+                  <p class="text-[10px] text-purple-400 font-medium" id="kpi-views-period">Semua Konten (9 Sep – 7 Des)</p>
+                </div>
+                <div class="w-7 h-7 rounded-lg bg-purple-100/80 border border-purple-200 flex items-center justify-center text-[#6D28D9] flex-shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="mt-1">
+                <div class="font-display text-2xl font-extrabold text-[#3B0A45] tracking-tight" id="kpi-views-main">68.463</div>
+                <p class="text-[11px] text-purple-900/60 mt-0.5">Impressions &amp; Plays</p>
+              </div>
+
+              <!-- Purple Growth Badge -->
+              <div class="mt-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-50 border border-purple-200/90 text-[#6D28D9] text-[11px] font-bold w-full justify-center">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                </svg>
+                +85,6% vs. 8 Sep
+              </div>
+            </div>
+
+            <!-- Segment Breakdown -->
+            <div class="mt-3 pt-2.5 border-t border-purple-100/80 space-y-1">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-purple-900/65">Non-Pengikut</span>
+                <span class="font-bold text-[#6D28D9]" id="kpi-nonfollower-val">45.877 <span class="text-purple-400 font-medium">(67,0%)</span></span>
+              </div>
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-purple-900/65">Pengikut</span>
+                <span class="font-bold text-[#3B0A45]" id="kpi-follower-val">22.586 <span class="text-purple-400 font-medium">(33,0%)</span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD 2: JANGKAUAN PEMIRSA -->
+          <div class="bg-white rounded-2xl p-4 border border-purple-100 shadow-card card-transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <div>
+                  <h2 class="text-[11px] font-bold tracking-wider text-purple-900/75 uppercase">JANGKAUAN PEMIRSA</h2>
+                  <p class="text-[10px] text-purple-400 font-medium">Accounts Reached</p>
+                </div>
+                <div class="w-7 h-7 rounded-lg bg-purple-100/80 border border-purple-200 flex items-center justify-center text-[#6D28D9] flex-shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="mt-1">
+                <div class="font-display text-2xl font-extrabold text-[#3B0A45] tracking-tight" id="kpi-reach-main">8.223</div>
+                <p class="text-[11px] text-purple-900/60 mt-0.5">Akun Unik Terjangkau</p>
+              </div>
+
+              <!-- Purple Growth Badge -->
+              <div class="mt-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-50 border border-purple-200/90 text-[#6D28D9] text-[11px] font-bold w-full justify-center">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                </svg>
+                +277,4% vs. 8 Sep
+              </div>
+            </div>
+
+            <!-- Frequency Ratio Footer -->
+            <div class="mt-3 pt-2.5 border-t border-purple-100/80">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-purple-900/65">Frekuensi Tayang</span>
+                <span class="px-2 py-0.5 rounded-md bg-purple-100 text-[#4C1D95] font-bold" id="kpi-freq-val">8,33x / akun</span>
+              </div>
+              <div class="flex items-center justify-between text-[11px] mt-1">
+                <span class="text-purple-900/65">Rata-rata Harian</span>
+                <span class="font-semibold text-[#3B0A45]" id="kpi-daily-avg">~761 tayangan/hr</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD 3: TOTAL PENGIKUT -->
+          <div class="bg-white rounded-2xl p-4 border border-purple-100 shadow-card card-transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <div>
+                  <h2 class="text-[11px] font-bold tracking-wider text-purple-900/75 uppercase">TOTAL PENGIKUT</h2>
+                  <p class="text-[10px] text-purple-400 font-medium">Basis Komunitas Aktif</p>
+                </div>
+                <div class="w-7 h-7 rounded-lg bg-purple-100/80 border border-purple-200 flex items-center justify-center text-[#6D28D9] flex-shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="mt-1">
+                <div class="font-display text-2xl font-extrabold text-[#3B0A45] tracking-tight">1.376</div>
+                <p class="text-[11px] text-purple-900/60 mt-0.5">Total Followers Akun</p>
+              </div>
+
+              <!-- Purple Growth Badge -->
+              <div class="mt-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-50 border border-purple-200/90 text-[#6D28D9] text-[11px] font-bold w-full justify-center">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                </svg>
+                +4,6% vs. 8 Sep
+              </div>
+            </div>
+
+            <!-- Net Growth Footer -->
+            <div class="mt-3 pt-2.5 border-t border-purple-100/80">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-purple-900/65">Pengikut Bersih</span>
+                <span class="px-2 py-0.5 rounded-md bg-purple-100 text-[#4C1D95] font-bold">+61 baru</span>
+              </div>
+              <div class="flex items-center justify-between text-[11px] mt-1">
+                <span class="text-purple-900/65">Rasio Konversi</span>
+                <span class="font-semibold text-[#7E22CE]">0,74% dari reach</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD 4: DISTRIBUSI AUDIENS -->
+          <div class="bg-white rounded-2xl p-4 border border-purple-100 shadow-card card-transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <div>
+                  <h2 class="text-[11px] font-bold tracking-wider text-purple-900/75 uppercase">DISTRIBUSI AUDIENS</h2>
+                  <p class="text-[10px] text-purple-400 font-medium">Non-Pengikut vs Pengikut</p>
+                </div>
+                <div class="w-7 h-7 rounded-lg bg-purple-100/80 border border-purple-200 flex items-center justify-center text-[#6D28D9] flex-shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="mt-1 flex items-baseline gap-2">
+                <div class="font-display text-2xl font-extrabold text-[#6D28D9] tracking-tight">67,0%</div>
+                <span class="text-xs font-semibold text-purple-900/65">Non-Pengikut</span>
+              </div>
+
+              <!-- High Discovery Badge -->
+              <div class="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#3B0A45] text-white text-[11px] font-bold w-full justify-center shadow-2xs">
+                <span class="w-1.5 h-1.5 rounded-full bg-purple-300"></span>
+                High Discovery Reach
+              </div>
+            </div>
+
+            <!-- Visual Progress Split Bar -->
+            <div class="mt-3 pt-2.5 border-t border-purple-100/80">
+              <div class="w-full h-2 rounded-full bg-purple-100 overflow-hidden flex">
+                <div class="bg-[#6D28D9] h-full" style="width: 67%" title="Non-Pengikut: 67%"></div>
+                <div class="bg-[#C084FC] h-full" style="width: 33%" title="Pengikut: 33%"></div>
+              </div>
+              <div class="flex items-center justify-between text-[10px] font-semibold mt-1.5">
+                <span class="text-[#6D28D9]">45.877 Baru</span>
+                <span class="text-purple-900/65">22.586 Followers</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD 5: TOP CONTENT FORMAT -->
+          <div class="bg-white rounded-2xl p-4 border border-purple-100 shadow-card card-transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <div>
+                  <h2 class="text-[11px] font-bold tracking-wider text-purple-900/75 uppercase">TOP FORMAT KONTEN</h2>
+                  <p class="text-[10px] text-purple-400 font-medium">Kontribusi Tayangan</p>
+                </div>
+                <div class="w-7 h-7 rounded-lg bg-purple-100/80 border border-purple-200 flex items-center justify-center text-[#6D28D9] flex-shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="mt-1 flex items-baseline justify-between">
+                <div class="font-display text-xl font-extrabold text-[#3B0A45] tracking-tight">Postingan</div>
+                <span class="text-xs font-extrabold text-[#6D28D9]">25.000 <span class="font-medium text-purple-400">(36,8%)</span></span>
+              </div>
+
+              <!-- Balanced Pill -->
+              <div class="mt-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-50 border border-purple-200/90 text-[#4C1D95] text-[11px] font-bold w-full justify-center">
+                Distribusi Format Merata
+              </div>
+            </div>
+
+            <!-- Mini Format Breakdown -->
+            <div class="mt-3 pt-2.5 border-t border-purple-100/80 space-y-1">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-purple-900/65">Cerita (Stories)</span>
+                <span class="font-bold text-[#3B0A45]">24.000 <span class="text-purple-400 font-medium">(35,3%)</span></span>
+              </div>
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-purple-900/65">Reels Video</span>
+                <span class="font-bold text-[#3B0A45]">19.000 <span class="text-purple-400 font-medium">(27,9%)</span></span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- MAIN CHARTS SECTION (2 Columns matching reference layout) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-grow">
+
+          <!-- CHART 1: TREN TAYANGAN HARIAN (7 cols) -->
+          <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-purple-100 shadow-card flex flex-col justify-between">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="font-display text-base font-bold text-[#3B0A45]" id="chart-trend-title">
+                  Tren Tayangan Harian (9 Sep – 7 Des)
+                </h3>
+                <p class="text-xs text-purple-900/60 mt-0.5">
+                  AreaChart progresi tayangan Instagram dengan baseline rata-rata &amp; garis tren linier
+                </p>
+              </div>
+
+              <div class="flex items-center gap-2 self-start sm:self-auto no-print">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-50 border border-purple-200 text-[#6D28D9] text-[11px] font-bold">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                  </svg>
+                  TREN NAIK (+85,6%)
+                </span>
+                <button onclick="toggleTrendline()" id="btn-trendline" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#3B0A45] text-white border border-purple-800 hover:bg-[#4C1D95] transition-colors cursor-pointer">
+                  Regresi: ON
+                </button>
+              </div>
+            </div>
+
+            <!-- Responsive Chart Container -->
+            <div class="relative w-full h-[270px] sm:h-[300px]">
+              <canvas id="dailyTrendChart"></canvas>
+            </div>
+
+            <!-- Custom Chart Legend & Peak Callouts -->
+            <div class="mt-4 pt-3 border-t border-purple-100 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <div class="flex flex-wrap items-center gap-4">
+                <span class="inline-flex items-center gap-1.5 font-semibold text-[#3B0A45]">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#6D28D9]"></span>
+                  Tayangan Harian
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-medium text-purple-900/60" id="chart-avg-legend">
+                  <span class="w-3 h-0.5 border-t-2 border-dashed border-[#A855F7]"></span>
+                  Rata-rata (~761/hr)
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-semibold text-[#3B0A45]">
+                  <span class="w-3 h-0.5 border-t-2 border-dotted border-[#3B0A45]"></span>
+                  Regresi Linier
+                </span>
+              </div>
+              <span class="text-purple-900/60 font-medium" id="chart-peak-label">Puncak: <strong class="text-[#3B0A45]">3.790 tayangan/hr</strong></span>
+            </div>
+          </div>
+
+          <!-- CHART 2: TAYANGAN BERDASARKAN JENIS KONTEN (5 cols) -->
+          <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-purple-100 shadow-card flex flex-col justify-between">
+            <div class="flex items-start justify-between gap-2 mb-4">
+              <div>
+                <h3 class="font-display text-base font-bold text-[#3B0A45]">
+                  Performa Jenis Konten
+                </h3>
+                <p class="text-xs text-purple-900/60 mt-0.5" id="content-breakdown-subtitle">
+                  Komposisi Pengikut vs Non-Pengikut (Total 68,5 rb)
+                </p>
+              </div>
+              <span class="px-2 py-1 rounded-md bg-purple-100 text-[#4C1D95] text-[10px] font-bold uppercase tracking-wider">
+                4 Format
+              </span>
+            </div>
+
+            <!-- Interactive Stacked Horizontal Progress Bars -->
+            <div class="space-y-4 my-auto" id="contentBreakdownContainer">
+              <!-- Populated dynamically by JS -->
+            </div>
+
+            <!-- Legend & Interactive Tip -->
+            <div class="mt-4 pt-3 border-t border-purple-100 flex items-center justify-between text-[11px]">
+              <div class="flex items-center gap-3">
+                <span class="inline-flex items-center gap-1.5 font-semibold text-[#3B0A45]">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-[#3B0A45]"></span>
+                  Pengikut (33%)
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-semibold text-[#3B0A45]">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-[#9333EA]"></span>
+                  Non-Pengikut (67%)
+                </span>
+              </div>
+              <span class="text-purple-400">Klik bar untuk detail</span>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- RIGHT-HAND STRATEGIC PANEL: INSIGHT & CONCERN / REKOMENDASI (3 cols) -->
+      <aside class="xl:col-span-3 bg-white rounded-2xl p-5 border border-purple-100 shadow-card flex flex-col justify-between">
+        <div>
+          <!-- INSIGHT HEADER -->
+          <div class="flex items-center justify-between pb-3 border-b border-purple-100">
+            <div class="flex items-center gap-2">
+              <h2 class="font-display text-lg font-extrabold tracking-tight text-[#3B0A45]">
+                INSIGHT.
+              </h2>
+              <span class="px-2 py-0.5 rounded-full bg-purple-100 text-[#6D28D9] text-[10px] font-bold">KEY FINDINGS</span>
+            </div>
+            <!-- Lightbulb SVG Icon in Brand Purple -->
+            <div class="w-8 h-8 rounded-xl bg-purple-100/80 border border-purple-200 flex items-center justify-center text-[#6D28D9]">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- INSIGHT BULLETS -->
+          <ul class="mt-3.5 space-y-3 text-xs leading-relaxed text-[#2E1065]/85">
+            <li class="flex items-start gap-2.5">
+              <span class="text-[#6D28D9] font-bold mt-0.5">❖</span>
+              <span>
+                <strong class="text-[#3B0A45]">Pertumbuhan Pemirsa Eksplosif:</strong> Jangkauan pemirsa melonjak <strong class="text-[#6D28D9]">+277,4% (8.223 akun)</strong> dengan total <strong class="text-[#3B0A45]">68.463 tayangan (+85,6%)</strong> vs periode sebelumnya.
+              </span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-[#6D28D9] font-bold mt-0.5">❖</span>
+              <span>
+                <strong class="text-[#3B0A45]">Dominasi Non-Pengikut (67,0%):</strong> Sebanyak <strong class="text-[#6D28D9]">45.877 tayangan</strong> berasal dari non-pengikut, membuktikan algoritma distribusi menjangkau audiens baru secara luas.
+              </span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-[#6D28D9] font-bold mt-0.5">❖</span>
+              <span>
+                <strong class="text-[#3B0A45]">Performa Seimbang 3 Format:</strong> <strong class="text-[#3B0A45]">Postingan (25 rb)</strong>, <strong class="text-[#3B0A45]">Cerita (24 rb)</strong>, dan <strong class="text-[#3B0A45]">Reel (19 rb)</strong> berkontribusi merata menjaga retensi &amp; penemuan akun.
+              </span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="text-[#6D28D9] font-bold mt-0.5">❖</span>
+              <span>
+                <strong class="text-[#3B0A45]">Momentum Puncak November:</strong> Terjadi dua lonjakan trafik signifikan hingga <strong class="text-[#6D28D9]">3.800 tayangan/hari</strong> pada akhir Oktober hingga pertengahan November.
+              </span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- CONCERN & FOKUS OPTIMASI SECTION -->
+        <div class="mt-6 pt-4 border-t-2 border-purple-100">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="font-display text-base font-extrabold tracking-tight text-[#3B0A45]">
+              CONCERN &amp; OPTIMASI
+            </h2>
+            <span class="px-2 py-0.5 rounded-full bg-[#3B0A45] text-white text-[10px] font-bold">ACTION PLAN</span>
+          </div>
+
+          <ul class="space-y-2.5 text-xs leading-relaxed text-[#2E1065]/85">
+            <li class="p-2.5 rounded-xl bg-purple-50/70 border border-purple-200/70">
+              <div class="flex items-center justify-between font-bold text-[#3B0A45] mb-0.5">
+                <span>❖ Konversi Pengikut (0,74%)</span>
+                <span class="text-[10px] px-1.5 py-0.2 rounded bg-purple-200/80 text-[#3B0A45]">+61 Net</span>
+              </div>
+              <p class="text-[11px] text-purple-950/75">
+                Dari 8.223 pemirsa baru, konversi follow masih +4,6%. Tambahkan CTA <em>"Follow untuk promo Bali"</em> pada Slide terakhir &amp; Hook Reels.
+              </p>
+            </li>
+
+            <li class="p-2.5 rounded-xl bg-purple-50/70 border border-purple-200/70">
+              <div class="flex items-center justify-between font-bold text-[#3B0A45] mb-0.5">
+                <span>❖ Akselerasi Format Reels</span>
+                <span class="text-[10px] px-1.5 py-0.2 rounded bg-purple-200/80 text-[#4C1D95]">19 rb Views</span>
+              </div>
+              <p class="text-[11px] text-purple-950/75">
+                Reels masih di bawah Postingan (25 rb) &amp; Cerita (24 rb). Tingkatkan frekuensi Reels storytelling minuman autentik &amp; lokasi outlet Bali.
+              </p>
+            </li>
+
+            <li class="p-2.5 rounded-xl bg-purple-50/70 border border-purple-200/70">
+              <div class="flex items-center justify-between font-bold text-[#3B0A45] mb-0.5">
+                <span>❖ Video Siaran Langsung (0)</span>
+                <span class="text-[10px] px-1.5 py-0.2 rounded bg-purple-200/80 text-[#6D28D9]">Belum Aktif</span>
+              </div>
+              <p class="text-[11px] text-purple-950/75">
+                Manfaatkan IG Live saat jam ramai outlet (<em>happy hour</em> / event) untuk mendorong interaksi real-time &amp; notifikasi langsung ke followers.
+              </p>
+            </li>
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+
+  <!-- EXECUTIVE BRAND FOOTER (Deep EXO Purple #3B0A45 with White Vector Logo) -->
+  <footer class="bg-[#3B0A45] text-white py-3 px-4 sm:px-8 border-t border-purple-800">
+    <div class="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs">
+      <div class="font-display font-extrabold tracking-wider uppercase flex items-center gap-2">
+        <span>EXO DRINK BALI</span>
+        <span class="hidden md:inline text-purple-300 font-normal">• Instagram Business Performance</span>
+      </div>
+      <div class="font-semibold text-purple-200 tracking-wide">
+        exodrinks.id | Instagram Analytics Dashboard
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="italic text-purple-200/90 text-[11px] font-medium hidden sm:inline">
+          The Authentic Indonesian Drinks
+        </span>
+        <!-- Compact White Vector Logo in Footer Bottom-Right -->
+        <div class="bg-white/10 px-2.5 py-1 rounded-lg border border-white/15 flex items-center">
+          <img id="footerCustomLogoImg" alt="EXO drinks logo" class="hidden h-6 w-auto object-contain brightness-0 invert" />
+          <svg id="footerVectorLogo" class="h-6 w-auto" viewBox="0 0 265 110" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="EXO drinks Footer Logo">
+            <path d="M12 18H60V23H30V41H53V46H30V64H61V69H12V64H17V23H12V18Z" fill="#FFFFFF"/>
+            <path d="M68 18H86L98 38L110 18H116L101 42L118 69H100L88 49L75 69H69L85 43L68 18Z" fill="#FFFFFF"/>
+            <path d="M148 17C133.641 17 122 28.6406 122 43C122 57.3594 133.641 69 148 69V17Z" fill="#FFFFFF"/>
+            <path d="M148 18.5C161.531 18.5 172.5 29.469 172.5 43C172.5 56.531 161.531 67.5 148 67.5" stroke="#FFFFFF" stroke-width="3"/>
+            <g fill="#FFFFFF">
+              <path d="M35 72H43V103H35V99.5C32.8 102 29.8 103.5 26.2 103.5C18.8 103.5 13.5 97.6 13.5 89.8C13.5 82 18.8 76.2 26.2 76.2C29.8 76.2 32.8 77.7 35 80.2V72ZM28.2 97.4C32.3 97.4 35.2 94.3 35.2 89.8C35.2 85.4 32.3 82.3 28.2 82.3C24.1 82.3 21.3 85.4 21.3 89.8C21.3 94.3 24.1 97.4 28.2 97.4Z"/>
+              <path d="M50 77H57.8V81.5C59.5 78.2 62.4 76.4 66.2 76.4C67.4 76.4 68.4 76.6 69.2 76.9V84C68.1 83.6 66.8 83.4 65.3 83.4C60.6 83.4 58 86.2 58 91.5V103H50V77Z"/>
+              <circle cx="78" cy="70.5" r="4.3"/>
+              <rect x="74" y="77" width="8" height="26" rx="1"/>
+              <path d="M89 77H96.8V80.8C98.8 78 102 76.3 106.1 76.3C112.8 76.3 117 80.8 117 88V103H109V89.4C109 85.1 106.7 82.7 103.1 82.7C99.4 82.7 97 85.3 97 89.6V103H89V77Z"/>
+              <path d="M124 71H132V88.2L142.5 77H151.8L140.2 88.8L152.6 103H143.1L134.5 92.8L132 95.3V103H124V71Z"/>
+              <path d="M155 95.2H162.4C162.8 97.5 164.9 98.8 168.1 98.8C171.1 98.8 173 97.6 173 95.8C173 94.1 171.5 93.2 167.4 92.4C160.2 91 156 88.6 156 83.5C156 78.6 160.6 76.2 167.5 76.2C174.4 76.2 179.1 78.8 179.7 84.1H172.5C172.1 82.1 170.3 81 167.4 81C164.6 81 163 82 163 83.5C163 85.1 164.6 85.9 168.6 86.7C175.9 88.1 180.2 90.4 180.2 95.6C180.2 100.8 175.4 103.6 167.9 103.6C160.2 103.6 155.5 100.7 155 95.2Z"/>
+            </g>
+            <path d="M196 14L212 11L215 26" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M193 38C196 25 207 19 220 20C232 21 241 29 242 41L193 38Z" stroke="#FFFFFF" stroke-width="3.6" stroke-linejoin="round"/>
+            <g transform="rotate(11 218 72)">
+              <rect x="191" y="43" width="54" height="7" rx="3.5" fill="#FFFFFF"/>
+              <path d="M195 50H241L235 95C234.3 100.2 229.9 104 224.7 104H211.3C206.1 104 201.7 100.2 201 95L195 50Z" stroke="#FFFFFF" stroke-width="4"/>
+              <path d="M199.5 67C206 63 212 72 219 71C226 70 231 62 236.5 65L232.5 93.5C232 97.2 228.8 100 225 100H211C207.2 100 204 97.2 203.5 93.5L199.5 67Z" fill="#FFFFFF"/>
+              <path d="M242 46C252 46 259 54 257 66C254 57 248 53 240 53L242 46Z" fill="#FFFFFF"/>
+              <circle cx="211" cy="80" r="3.4" fill="#3B0A45"/>
+              <circle cx="220" cy="85" r="2.1" fill="#3B0A45"/>
+              <circle cx="216" cy="73" r="1.6" fill="#3B0A45"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- INTERACTIVE DATA & CHART LOGIC -->
+  <script>
+    // Data Serial 45 Titik (9 Sep – 7 Des 2026) dengan ISO Date untuk Filter Tanggal Custom
+    const rawTimelineData = [
+      { iso: '2026-09-09', label: '9 Sep', views: 920 },
+      { iso: '2026-09-11', label: '11 Sep', views: 480 },
+      { iso: '2026-09-13', label: '13 Sep', views: 560 },
+      { iso: '2026-09-15', label: '15 Sep', views: 410 },
+      { iso: '2026-09-17', label: '17 Sep', views: 680 },
+      { iso: '2026-09-19', label: '19 Sep', views: 450 },
+      { iso: '2026-09-21', label: '21 Sep', views: 590 },
+      { iso: '2026-09-23', label: '23 Sep', views: 490 },
+      { iso: '2026-09-25', label: '25 Sep', views: 1120 },
+      { iso: '2026-09-27', label: '27 Sep', views: 890 },
+      { iso: '2026-09-29', label: '29 Sep', views: 1280 },
+      { iso: '2026-10-01', label: '1 Okt', views: 780 },
+      { iso: '2026-10-03', label: '3 Okt', views: 940 },
+      { iso: '2026-10-05', label: '5 Okt', views: 1340 },
+      { iso: '2026-10-07', label: '7 Okt', views: 820 },
+      { iso: '2026-10-09', label: '9 Okt', views: 1150 },
+      { iso: '2026-10-11', label: '11 Okt', views: 1520 },
+      { iso: '2026-10-13', label: '13 Okt', views: 980 },
+      { iso: '2026-10-15', label: '15 Okt', views: 890 },
+      { iso: '2026-10-17', label: '17 Okt', views: 1690 },
+      { iso: '2026-10-19', label: '19 Okt', views: 1480 },
+      { iso: '2026-10-21', label: '21 Okt', views: 1020 },
+      { iso: '2026-10-23', label: '23 Okt', views: 1450 },
+      { iso: '2026-10-25', label: '25 Okt', views: 880 },
+      { iso: '2026-10-27', label: '27 Okt', views: 3680 },
+      { iso: '2026-10-29', label: '29 Okt', views: 1180 },
+      { iso: '2026-10-31', label: '31 Okt', views: 1790 },
+      { iso: '2026-11-02', label: '2 Nov', views: 1920 },
+      { iso: '2026-11-04', label: '4 Nov', views: 1350 },
+      { iso: '2026-11-06', label: '6 Nov', views: 1560 },
+      { iso: '2026-11-08', label: '8 Nov', views: 1190 },
+      { iso: '2026-11-10', label: '10 Nov', views: 3790 },
+      { iso: '2026-11-12', label: '12 Nov', views: 1620 },
+      { iso: '2026-11-14', label: '14 Nov', views: 1410 },
+      { iso: '2026-11-16', label: '16 Nov', views: 890 },
+      { iso: '2026-11-18', label: '18 Nov', views: 1140 },
+      { iso: '2026-11-20', label: '20 Nov', views: 1080 },
+      { iso: '2026-11-22', label: '22 Nov', views: 1760 },
+      { iso: '2026-11-24', label: '24 Nov', views: 1310 },
+      { iso: '2026-11-26', label: '26 Nov', views: 1240 },
+      { iso: '2026-11-28', label: '28 Nov', views: 1490 },
+      { iso: '2026-11-30', label: '30 Nov', views: 1150 },
+      { iso: '2026-12-02', label: '2 Des', views: 1380 },
+      { iso: '2026-12-04', label: '4 Des', views: 1190 },
+      { iso: '2026-12-07', label: '7 Des', views: 1273 }
+    ];
+
+    const FULL_PERIOD_TOTAL_VIEWS = 68463;
+    const rawSumAllPoints = rawTimelineData.reduce((acc, item) => acc + item.views, 0);
+
+    // State Rentang Tanggal Aktif
+    let activeStartIso = '2026-09-09';
+    let activeEndIso = '2026-12-07';
+
+    function formatShortIndoDate(isoStr) {
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const parts = isoStr.split('-');
+      const day = parseInt(parts[2], 10);
+      const month = months[parseInt(parts[1], 10) - 1];
+      return `${day} ${month}`;
+    }
+
+    function getFilteredTimeline() {
+      const subset = rawTimelineData.filter(d => d.iso >= activeStartIso && d.iso <= activeEndIso);
+      const isFullRange = activeStartIso === '2026-09-09' && activeEndIso === '2026-12-07';
+      const scaleFactor = isFullRange ? (FULL_PERIOD_TOTAL_VIEWS / rawSumAllPoints) : (FULL_PERIOD_TOTAL_VIEWS / rawSumAllPoints);
+
+      return subset.map((item, idx, arr) => {
+        let scaledViews = Math.round(item.views * scaleFactor);
+        // Pastikan total presisi 68.463 saat periode penuh
+        if (isFullRange && idx === arr.length - 1) {
+          const prevSum = arr.slice(0, -1).reduce((s, x) => s + Math.round(x.views * scaleFactor), 0);
+          scaledViews = FULL_PERIOD_TOTAL_VIEWS - prevSum;
+        }
+        const nonFollower = Math.round(scaledViews * 0.6701);
+        const follower = scaledViews - nonFollower;
+        return {
+          ...item,
+          views: scaledViews,
+          nonFollower,
+          follower
+        };
+      });
+    }
+
+    // Data Dasar Tayangan Berdasarkan Jenis Konten (Total: 68.463)
+    const baseContentFormats = [
+      {
+        id: 'postingan',
+        name: 'Postingan (Feed)',
+        shareRatio: 0.3676,
+        followerPct: 35,
+        nonFollowerPct: 65,
+        note: 'Kontributor tayangan tertinggi, efektif menjangkau audiens baru di Explore.'
+      },
+      {
+        id: 'cerita',
+        name: 'Cerita (Stories)',
+        shareRatio: 0.3529,
+        followerPct: 40,
+        nonFollowerPct: 60,
+        note: 'Sangat kuat menjaga interaksi harian & kedekatan dengan pelanggan setia.'
+      },
+      {
+        id: 'reel',
+        name: 'Reel',
+        shareRatio: 0.2795,
+        followerPct: 22,
+        nonFollowerPct: 78,
+        note: 'Rasio penemuan non-pengikut tertinggi (78%), potensial untuk scale-up.'
+      },
+      {
+        id: 'live',
+        name: 'Video Siaran Langsung',
+        shareRatio: 0,
+        followerPct: 0,
+        nonFollowerPct: 0,
+        note: 'Belum ada sesi IG Live selama periode terpilih.'
+      }
+    ];
+
+    function getDynamicContentFormats(totalViewsInPeriod) {
+      const isFull = activeStartIso === '2026-09-09' && activeEndIso === '2026-12-07';
+      return baseContentFormats.map(fmt => {
+        let total = isFull
+          ? (fmt.id === 'postingan' ? 25000 : fmt.id === 'cerita' ? 24000 : fmt.id === 'reel' ? 19000 : 0)
+          : Math.round(totalViewsInPeriod * fmt.shareRatio);
+        const follower = Math.round(total * (fmt.followerPct / 100));
+        const nonFollower = total - follower;
+        const labelTotal = total === 0
+          ? '0'
+          : total >= 1000
+            ? (total / 1000).toFixed(total % 1000 === 0 ? 0 : 1).replace('.', ',') + ' rb'
+            : total.toLocaleString('id-ID');
+
+        return {
+          ...fmt,
+          total,
+          labelTotal,
+          share: total > 0 ? (fmt.shareRatio * 100).toFixed(1).replace('.', ',') + '%' : '0,0%',
+          follower,
+          nonFollower
+        };
+      });
+    }
+
+    let showTrendline = true;
+    let currentAudienceFilter = 'all';
+    let dailyChartInstance = null;
+    let toastTimeout = null;
+
+    // Tampilkan notifikasi toast (menggantikan alert())
+    function showToast(message) {
+      const box = document.getElementById('toastBox');
+      const msgEl = document.getElementById('toastMessage');
+      if (!box || !msgEl) return;
+      msgEl.textContent = message;
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+      }, 3200);
+    }
+
+    // Hitung Regresi Linier sederhana
+    function computeLinearRegression(data) {
+      const n = data.length;
+      if (n <= 1) return data;
+      let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+      for (let i = 0; i < n; i++) {
+        sumX += i;
+        sumY += data[i];
+        sumXY += i * data[i];
+        sumXX += i * i;
+      }
+      const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
+      const intercept = (sumY - slope * sumX) / n;
+      return data.map((_, i) => Math.max(0, Math.round(intercept + slope * i)));
+    }
+
+    // Update seluruh KPI & Grafik saat filter tanggal/audiens berubah
+    function refreshDashboardMetrics() {
+      const timeline = getFilteredTimeline();
+      const totalViews = timeline.reduce((s, d) => s + d.views, 0);
+      const totalNonFollower = timeline.reduce((s, d) => s + d.nonFollower, 0);
+      const totalFollower = timeline.reduce((s, d) => s + d.follower, 0);
+
+      // Update label periode
+      const periodText = `${formatShortIndoDate(activeStartIso)} – ${formatShortIndoDate(activeEndIso)}`;
+      document.getElementById('activePeriodLabel').textContent = periodText;
+      document.getElementById('kpi-views-period').textContent = `Semua Konten (${periodText})`;
+      document.getElementById('chart-trend-title').textContent = `Tren Tayangan Harian (${periodText})`;
+
+      // Update KPI Utama Tayangan sesuai filter audiens
+      const viewsMainEl = document.getElementById('kpi-views-main');
+      if (viewsMainEl) {
+        if (currentAudienceFilter === 'all') {
+          viewsMainEl.textContent = totalViews.toLocaleString('id-ID');
+        } else if (currentAudienceFilter === 'nonfollower') {
+          viewsMainEl.textContent = totalNonFollower.toLocaleString('id-ID');
+        } else {
+          viewsMainEl.textContent = totalFollower.toLocaleString('id-ID');
+        }
+      }
+
+      document.getElementById('kpi-nonfollower-val').innerHTML = `${totalNonFollower.toLocaleString('id-ID')} <span class="text-purple-400 font-medium">(67,0%)</span>`;
+      document.getElementById('kpi-follower-val').innerHTML = `${totalFollower.toLocaleString('id-ID')} <span class="text-purple-400 font-medium">(33,0%)</span>`;
+
+      // Update KPI Reach & Rata-rata harian proporsional
+      const isFull = activeStartIso === '2026-09-09' && activeEndIso === '2026-12-07';
+      const estReach = isFull ? 8223 : Math.max(120, Math.round(totalViews / 8.33));
+      const daySpan = Math.max(1, Math.round((new Date(activeEndIso) - new Date(activeStartIso)) / (1000 * 60 * 60 * 24)) + 1);
+      const dailyAvg = Math.round(totalViews / daySpan);
+
+      document.getElementById('activePeriodTag').textContent = `• ${daySpan} Hari`;
+      document.getElementById('kpi-reach-main').textContent = estReach.toLocaleString('id-ID');
+      document.getElementById('kpi-freq-val').textContent = `${(totalViews / estReach).toFixed(2).replace('.', ',')}x / akun`;
+      document.getElementById('kpi-daily-avg').textContent = `~${dailyAvg.toLocaleString('id-ID')} tayangan/hr`;
+
+      const totalRb = (totalViews / 1000).toFixed(1).replace('.', ',');
+      document.getElementById('content-breakdown-subtitle').textContent = `Komposisi Pengikut vs Non-Pengikut (Total ${totalRb} rb)`;
+
+      renderDailyChart(timeline);
+      renderContentBreakdown(totalViews);
+    }
+
+    // Render Chart 1: AreaChart Tren Tayangan Harian (Full EXO Purple Palette)
+    function renderDailyChart(timeline = getFilteredTimeline()) {
+      const ctx = document.getElementById('dailyTrendChart').getContext('2d');
+      const labels = timeline.map(d => d.label);
+
+      let activeData = timeline.map(d => d.views);
+      let labelName = 'Total Tayangan Harian';
+      let lineColor = '#6D28D9';
+
+      if (currentAudienceFilter === 'nonfollower') {
+        activeData = timeline.map(d => d.nonFollower);
+        labelName = 'Tayangan Non-Pengikut';
+        lineColor = '#9333EA';
+      } else if (currentAudienceFilter === 'follower') {
+        activeData = timeline.map(d => d.follower);
+        labelName = 'Tayangan Pengikut';
+        lineColor = '#3B0A45';
+      }
+
+      const avgValue = activeData.length ? Math.round(activeData.reduce((a, b) => a + b, 0) / activeData.length) : 0;
+      const peakValue = activeData.length ? Math.max(...activeData) : 0;
+      const avgArray = activeData.map(() => avgValue);
+      const regressionArray = computeLinearRegression(activeData);
+
+      document.getElementById('chart-avg-legend').innerHTML = `<span class="w-3 h-0.5 border-t-2 border-dashed border-[#A855F7]"></span> Rata-rata (~${avgValue.toLocaleString('id-ID')}/titik)`;
+      document.getElementById('chart-peak-label').innerHTML = `Puncak: <strong class="text-[#3B0A45]">${peakValue.toLocaleString('id-ID')} tayangan</strong>`;
+
+      const gradient = ctx.createLinearGradient(0, 0, 0, 290);
+      gradient.addColorStop(0, 'rgba(109, 40, 217, 0.32)');
+      gradient.addColorStop(0.7, 'rgba(147, 51, 234, 0.08)');
+      gradient.addColorStop(1, 'rgba(147, 51, 234, 0.0)');
+
+      if (dailyChartInstance) {
+        dailyChartInstance.destroy();
+      }
+
+      const datasets = [
+        {
+          label: labelName,
+          data: activeData,
+          borderColor: lineColor,
+          backgroundColor: gradient,
+          borderWidth: 2.6,
+          pointRadius: activeData.length <= 15 ? 4 : 2.8,
+          pointHoverRadius: 6,
+          pointBackgroundColor: '#FFFFFF',
+          pointBorderColor: lineColor,
+          pointBorderWidth: 2,
+          fill: true,
+          tension: 0.28,
+          order: 1
+        },
+        {
+          label: `Rata-rata (${avgValue.toLocaleString('id-ID')})`,
+          data: avgArray,
+          borderColor: '#A855F7',
+          borderWidth: 1.5,
+          borderDash: [5, 5],
+          pointRadius: 0,
+          fill: false,
+          order: 2
+        }
+      ];
+
+      if (showTrendline) {
+        datasets.push({
+          label: 'Regresi Linier',
+          data: regressionArray,
+          borderColor: '#3B0A45',
+          borderWidth: 2.2,
+          borderDash: [3, 3],
+          pointRadius: 0,
+          fill: false,
+          order: 3
+        });
+      }
+
+      dailyChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: datasets
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            mode: 'index',
+            intersect: false,
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#3B0A45',
+              titleFont: { family: 'Plus Jakarta Sans', size: 12, weight: 'bold' },
+              bodyFont: { family: 'Inter', size: 11 },
+              padding: 10,
+              cornerRadius: 10,
+              callbacks: {
+                label: function(context) {
+                  return ` ${context.dataset.label}: ${context.parsed.y.toLocaleString('id-ID')} tayangan`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: {
+                color: '#581C87',
+                font: { size: 10, family: 'Inter', weight: '500' },
+                maxTicksLimit: 9
+              }
+            },
+            y: {
+              beginAtZero: true,
+              grid: { color: '#F3E8FF' },
+              ticks: {
+                color: '#581C87',
+                font: { size: 10, family: 'Inter', weight: '500' },
+                callback: function(value) {
+                  if (value === 0) return '0';
+                  if (value >= 1000) return (value / 1000).toFixed(1).replace('.', ',') + ' rb';
+                  return value;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // Render Chart 2: Tayangan Berdasarkan Jenis Konten (Horizontal Stacked Bars in Purple)
+    function renderContentBreakdown(totalViewsInPeriod = FULL_PERIOD_TOTAL_VIEWS) {
+      const container = document.getElementById('contentBreakdownContainer');
+      const formats = getDynamicContentFormats(totalViewsInPeriod);
+      const maxVal = Math.max(...formats.map(f => f.total), 1);
+
+      container.innerHTML = formats.map(item => {
+        const barWidthTotal = item.total > 0 ? Math.round((item.total / maxVal) * 100) : 0;
+        const followerSegment = item.followerPct;
+        const nonFollowerSegment = item.nonFollowerPct;
+
+        return `
+          <div onclick="showFormatDetail('${item.id}')" class="group p-2.5 rounded-xl border border-purple-100 hover:border-purple-300 hover:bg-purple-50/60 transition-all cursor-pointer">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-[#3B0A45] group-hover:text-[#6D28D9] transition-colors">${item.name}</span>
+                <span class="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-purple-100 text-[#4C1D95]">${item.share}</span>
+              </div>
+              <span class="font-display font-extrabold text-sm text-[#3B0A45]">${item.labelTotal}</span>
+            </div>
+
+            <!-- Stacked Bar Track -->
+            <div class="w-full h-3 bg-purple-100/80 rounded-full overflow-hidden p-0.5">
+              ${item.total > 0 ? `
+                <div class="h-full rounded-full overflow-hidden flex transition-all duration-500" style="width: ${barWidthTotal}%">
+                  <div class="bg-[#3B0A45] h-full" style="width: ${followerSegment}%" title="Pengikut: ${item.follower.toLocaleString('id-ID')}"></div>
+                  <div class="bg-[#9333EA] h-full border-l border-white/60" style="width: ${nonFollowerSegment}%" title="Non-Pengikut: ${item.nonFollower.toLocaleString('id-ID')}"></div>
+                </div>
+              ` : `
+                <div class="h-full w-0 bg-purple-300 rounded-full"></div>
+              `}
+            </div>
+
+            <!-- Sub-metrics -->
+            <div class="flex items-center justify-between text-[10px] text-purple-900/65 mt-1.5">
+              <span>Pengikut: <strong class="text-[#3B0A45]">${item.follower.toLocaleString('id-ID')}</strong> (${item.followerPct}%)</span>
+              <span>Non-Pengikut: <strong class="text-[#6D28D9]">${item.nonFollower.toLocaleString('id-ID')}</strong> (${item.nonFollowerPct}%)</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Kontrol Popover Tanggal Custom
+    function toggleDatePopover(forceState) {
+      const popover = document.getElementById('datePickerPopover');
+      const shouldShow = typeof forceState === 'boolean' ? forceState : popover.classList.contains('hidden');
+      if (shouldShow) {
+        popover.classList.remove('hidden');
+      } else {
+        popover.classList.add('hidden');
+      }
+    }
+
+    function highlightPresetButton(activeKey) {
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        if (btn.id === `preset-${activeKey}`) {
+          btn.className = 'preset-btn px-2 py-1.5 rounded-lg text-[11px] font-bold bg-[#3B0A45] text-white transition-all cursor-pointer';
+        } else {
+          btn.className = 'preset-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-purple-50 text-[#4C1D95] hover:bg-purple-100 transition-all cursor-pointer';
+        }
+      });
+    }
+
+    function applyPresetRange(preset) {
+      if (preset === 'all') {
+        activeStartIso = '2026-09-09';
+        activeEndIso = '2026-12-07';
+      } else if (preset === 'nov') {
+        activeStartIso = '2026-10-25';
+        activeEndIso = '2026-11-16';
+      } else if (preset === '30d') {
+        activeStartIso = '2026-11-08';
+        activeEndIso = '2026-12-07';
+      } else if (preset === '14d') {
+        activeStartIso = '2026-11-24';
+        activeEndIso = '2026-12-07';
+      }
+
+      document.getElementById('startDateInput').value = activeStartIso;
+      document.getElementById('endDateInput').value = activeEndIso;
+      highlightPresetButton(preset);
+      refreshDashboardMetrics();
+      toggleDatePopover(false);
+      showToast(`Periode diperbarui: ${formatShortIndoDate(activeStartIso)} – ${formatShortIndoDate(activeEndIso)}`);
+    }
+
+    function applyCustomDateRange() {
+      const startVal = document.getElementById('startDateInput').value;
+      const endVal = document.getElementById('endDateInput').value;
+
+      if (!startVal || !endVal) {
+        showToast('Silakan pilih tanggal mulai dan tanggal akhir terlebih dahulu.');
+        return;
+      }
+      if (startVal > endVal) {
+        showToast('Tanggal mulai tidak boleh melebihi tanggal akhir.');
+        return;
+      }
+
+      const subset = rawTimelineData.filter(d => d.iso >= startVal && d.iso <= endVal);
+      if (subset.length === 0) {
+        showToast('Tidak ada data pada rentang tanggal tersebut (tersedia 9 Sep – 7 Des).');
+        return;
+      }
+
+      activeStartIso = startVal;
+      activeEndIso = endVal;
+      highlightPresetButton('custom');
+      refreshDashboardMetrics();
+      toggleDatePopover(false);
+      showToast(`Filter tanggal custom aktif: ${formatShortIndoDate(startVal)} – ${formatShortIndoDate(endVal)}`);
+    }
+
+    // Tutup popover saat klik di luar area date picker
+    document.addEventListener('click', function(e) {
+      const popover = document.getElementById('datePickerPopover');
+      const trigger = document.getElementById('datePickerTrigger');
+      if (popover && trigger && !popover.contains(e.target) && !trigger.contains(e.target)) {
+        popover.classList.add('hidden');
+      }
+    });
+
+    // Filter Audiens Interaktif
+    function setAudienceFilter(filter) {
+      currentAudienceFilter = filter;
+
+      const btnIds = ['all', 'nonfollower', 'follower'];
+      btnIds.forEach(id => {
+        const el = document.getElementById(`btn-filter-${id}`);
+        if (id === filter) {
+          el.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#3B0A45] text-white transition-all cursor-pointer';
+        } else {
+          el.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-purple-900/70 hover:text-[#3B0A45] transition-all cursor-pointer';
+        }
+      });
+
+      refreshDashboardMetrics();
+      if (filter === 'all') {
+        showToast('Menampilkan seluruh tayangan Instagram');
+      } else if (filter === 'nonfollower') {
+        showToast('Filter aktif: Tayangan Non-Pengikut (67,0%)');
+      } else {
+        showToast('Filter aktif: Tayangan Pengikut (33,0%)');
+      }
+    }
+    // Detail Format Konten saat bar diklik
+    function showFormatDetail(id) {
+      const timeline = getFilteredTimeline();
+      const totalViews = timeline.reduce((s, d) => s + d.views, 0);
+      const item = getDynamicContentFormats(totalViews).find(f => f.id === id);
+      if (item) {
+        showToast(`${item.name}: ${item.total.toLocaleString('id-ID')} tayangan — ${item.note}`);
+      }
+    }
+
+    // Toggle Garis Regresi Linier
+    function toggleTrendline() {
+      showTrendline = !showTrendline;
+      const btn = document.getElementById('btn-trendline');
+      if (btn) {
+        btn.textContent = showTrendline ? 'Regresi: ON' : 'Regresi: OFF';
+        btn.className = showTrendline
+          ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#3B0A45] text-white border border-purple-800 hover:bg-[#4C1D95] transition-colors cursor-pointer'
+          : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-purple-100 text-[#4C1D95] border border-purple-200 hover:bg-purple-200 transition-colors cursor-pointer';
+      }
+      renderDailyChart();
+      showToast(showTrendline ? 'Garis regresi linier ditampilkan' : 'Garis regresi linier disembunyikan');
+    }
+
+    // Ekspor / Cetak Laporan PDF
+    function handleExportReport() {
+      showToast('Menyiapkan tampilan cetak laporan PDF...');
+      setTimeout(() => {
+        window.print();
+      }, 450);
+    }
+
+    // Unggah Gambar Logo Kustom
+    function handleCustomLogoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const headerImg = document.getElementById('headerCustomLogoImg');
+        const headerSvg = document.getElementById('headerVectorLogo');
+        const footerImg = document.getElementById('footerCustomLogoImg');
+        const footerSvg = document.getElementById('footerVectorLogo');
+        if (headerImg && headerSvg) {
+          headerImg.src = e.target.result;
+          headerImg.classList.remove('hidden');
+          headerSvg.classList.add('hidden');
+        }
+        if (footerImg && footerSvg) {
+          footerImg.src = e.target.result;
+          footerImg.classList.remove('hidden');
+          footerSvg.classList.add('hidden');
+        }
+        showToast('Logo kustom berhasil diterapkan ke header & footer!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Initialize on Window Load
+    window.onload = function() {
+      refreshDashboardMetrics();
+    };
+  </script>
+</body>
+</html>
